@@ -55,6 +55,9 @@ If `<SKILLS_DIR>/plotting` already exists, confirm with the user before overwrit
    ```bash
    python3 "<SKILLS_DIR>/plotting/scripts/nature_figure_backend.py" set python
    ```
+3. **Optional companion skills**:
+   - Pair with [`26kyo/minimized-ppt`](https://github.com/26kyo/minimized-ppt) to embed exported figures and vector diagrams into clean 16:9 academic slide decks.
+   - Pair with [`26kyo/office-skill`](https://github.com/26kyo/office-skill) for token-compact Excel Source Data (`.xlsx`) recalculation/validation and `.docx`/`.pptx` inspection.
 
 ## Step 5: Report Completion
 

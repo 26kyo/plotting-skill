@@ -70,3 +70,8 @@ Do not infer flagship Nature or NMI requirements from a Nature Communications co
 - The static layer is versioned and reviewable. The backend gate is explicit in `manifest.yaml` rather than buried in prose.
 - The dynamic layer keeps each invocation cheap: only the selected backend's quick-start enters context, and the reference depth loads only when a step needs it.
 - The router itself is short on purpose. Update fragments and references, not this file, when adding scope.
+
+## Optional companion skills
+
+- Embedding exported figures/vector diagrams into 16:9 academic slides: [`26kyo/minimized-ppt`](https://github.com/26kyo/minimized-ppt).
+- Inspecting or validating Excel Source Data (`.xlsx`), `.docx`, and `.pptx` files: [`26kyo/office-skill`](https://github.com/26kyo/office-skill).
