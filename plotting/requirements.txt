@@ -1,0 +1,8 @@
+matplotlib>=3.8
+seaborn>=0.13
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+adjustText>=1.0
+pillow>=10.0
+fonttools>=4.47

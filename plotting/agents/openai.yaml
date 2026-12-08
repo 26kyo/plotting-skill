@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plotting"
+  short_description: "Create and audit submission-ready scientific figures and vector flowcharts"
+  default_prompt: "Use $plotting to create and audit a submission-ready scientific figure or flowchart from these data."

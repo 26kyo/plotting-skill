@@ -1,0 +1,29 @@
+plotting-skill
+Copyright 2026 26kyo
+
+This product is a derivative work based on `nature-skills` (`nature-figure`
+and `nature-shared/journal-formats/nature-machine-intelligence.md`),
+originally authored by Yuan1z0825:
+  https://github.com/Yuan1z0825/nature-skills
+Licensed under the Apache License, Version 2.0.
+
+Upstream scripts `plot_templates.py` and `validate_figure.py` also note
+incorporating ideas from `academic-figure-skill` (Apache-2.0).
+
+Summary of modifications in this derivative:
+- Removed unlicensed third-party `assets/figures4papers/` files and removed
+  the OpenRouter / AI graphical-abstract image-generation route
+  (`scripts/generate_openrouter_schematic.py`,
+  `references/openrouter-image-generation.md`,
+  `references/ai-graphical-abstract-workflow.md`).
+- Added a 3-layer Anti-Overlap Protocol (`references/anti-overlap-protocol.md`)
+  and pixel-level collision gate in `scripts/figure_safety.py`
+  (`check_figure_overlaps`, `set_headroom`, cross-platform `register_arial`).
+- Added a Nature/NMI flat vector flowchart & architecture diagram guide
+  (`references/flowchart-style.md`).
+- Added an offline single-file interactive SVG + Vanilla JS HTML viewer guide
+  (`references/interactive-html-viewer.md`).
+- Added a zero-dependency cross-platform environment checker
+  (`scripts/doctor.py`), PEP 723 metadata for `scripts/plot_templates.py`,
+  portable runtime configuration (`references/local-environments.md`),
+  `AGENT_INSTALL.md`, bilingual READMEs, and expanded unit tests.
