@@ -6,3 +6,5 @@ pandas>=2.1
 adjustText>=1.0
 pillow>=10.0
 fonttools>=4.47
+# Optional: high-DPI PNG visual QA renderer for bio_schematic (scripts/bio_canvas.py)
+# resvg-py>=0.2

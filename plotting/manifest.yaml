@@ -1,5 +1,5 @@
 name: plotting
-version: 2.6.0
+version: 2.7.0
 description: >
   Declarative manifest for the static/dynamic split. SKILL.md uses this to
   decide which fragments to load for a given figure request. The main axis is
@@ -13,6 +13,36 @@ always_load:
   - static/core/stance.md
   - references/local-environments.md
   - references/anti-overlap-protocol.md
+
+routes:
+  bio_schematic:
+    detect: |
+      Use this route for BioRender-style biological mechanism diagrams, wet-lab
+      experimental workflows, cellular/molecular pathways, and editable vector
+      graphical abstracts built from local open-source SVG icon libraries
+      (~/.local/share/bio-icons/ or $BIO_ICONS_DIR) via scripts/bio_canvas.py.
+      Skips the Python/R statistical backend gate and outputs editable SVG,
+      optional high-DPI PNG QA renders, and CC0/CC-BY attribution files at zero
+      cost.
+    reference: references/bio-schematic-workflow.md
+    script: scripts/bio_canvas.py
+  graphical_abstract_workflow:
+    detect: |
+      Use this route whenever AI assists the planning, generation, revision, or
+      audit of a graphical abstract. Planning and audit-only tasks do not need
+      the Python/R backend gate. The reference owns the policy check,
+      message/audience brief, visual design workflow, human verification,
+      disclosure boundary, and provenance record.
+    reference: references/ai-graphical-abstract-workflow.md
+  openrouter_image_generation:
+    detect: |
+      Use this route only when the user explicitly asks for OpenRouter, GPT
+      Image 2, image-generation API output, AI-generated paper schematics,
+      graphical abstracts, concept illustrations, or mechanism diagrams. This
+      route skips the Python/R backend gate because it generates a raster image
+      draft through an external image API rather than plotting data.
+    reference: references/openrouter-image-generation.md
+    script: scripts/generate_openrouter_schematic.py
 
 preference:
   backend_script: scripts/nature_figure_backend.py
@@ -75,6 +105,12 @@ references:
       path: references/template-catalog.md
     - condition: "radar, 3D sphere, fill_between, scatter, ablation-line, probability/manifold concept patterns"
       path: references/chart-types.md
+    - condition: BioRender-style biological mechanism diagrams, wet-lab workflows, cellular pathways, or editable vector graphical abstracts built with local open-source SVG icons (scripts/bio_canvas.py)
+      path: references/bio-schematic-workflow.md
+    - condition: AI-assisted graphical abstract planning, generation, revision, audit, journal-policy check, scientific verification, disclosure, or provenance
+      path: references/ai-graphical-abstract-workflow.md
+    - condition: "OpenRouter/GPT Image 2 route: explicit AI-generated raster graphical abstracts, mechanism diagrams, paper schematics, or concept illustrations"
+      path: references/openrouter-image-generation.md
     - condition: vector flowcharts, model architecture diagrams, computational pipelines, or flat schematic diagrams drawn in Python/matplotlib
       path: references/flowchart-style.md
     - condition: offline single-file interactive HTML figures (publication SVG + hover tooltip + zoom/pan + click highlight, e.g. ADMIXTURE/PCA/f4 viewers)

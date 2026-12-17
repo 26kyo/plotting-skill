@@ -44,6 +44,15 @@ If `<SKILLS_DIR>/plotting` already exists, confirm with the user before overwrit
        *(Windows: `"<SKILLS_DIR>\plotting\.venv\Scripts\pip.exe" install -r "<SKILLS_DIR>\plotting\requirements.txt"`)*
 2. **R backend (optional)**:
    - If the user uses R (`Rscript`), verify `ggplot2`, `patchwork`, `ggrepel`, `svglite`, `ragg` (and `ComplexHeatmap` if needed). Ask before installing system or CRAN/Bioconductor packages.
+3. **BioRender-style vector icon library (optional, for `bio_schematic`)**:
+   - To enable zero-cost pure-vector biological schematics (`scripts/bio_canvas.py`), install `resvg-py` in the Python venv for high-DPI PNG visual QA and clone the open-source Bioicons SVG collection (override root with `BIO_ICONS_DIR`):
+     ```bash
+     mkdir -p ~/.local/share/bio-icons/custom
+     git clone --depth 1 https://github.com/duerrsimon/bioicons.git ~/.local/share/bio-icons/bioicons
+     python3 "<SKILLS_DIR>/plotting/scripts/bio_canvas.py" index
+     ```
+4. **OpenRouter AI graphical abstract route (optional)**:
+   - Only needed when the user explicitly asks for AI-generated raster graphical abstract drafts via `scripts/generate_openrouter_schematic.py`; set `OPENROUTER_API_KEY` (or a custom OpenAI-compatible `--api-url` + `--api-key-env`).
 
 ## Step 4: Run Environment Self-Check & Set Default Backend
 

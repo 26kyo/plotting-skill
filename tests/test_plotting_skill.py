@@ -260,6 +260,66 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertEqual(audit["below_minimum_count"], 0, audit)
 
 
+class BioCanvasTests(unittest.TestCase):
+    def test_vector_composition_and_svg_namespace_isolation(self):
+        bio_canvas = load_module("plotting_bio_canvas_test", SKILL / "scripts" / "bio_canvas.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "icons"
+            custom_dir = root / "custom"
+            custom_dir.mkdir(parents=True)
+            icon_svg = custom_dir / "test_tube.svg"
+            icon_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+                '<defs><linearGradient id="g1"><stop offset="0%" stop-color="#2B6CB0"/></linearGradient></defs>'
+                '<rect x="6" y="2" width="12" height="20" fill="url(#g1)"/>'
+                "</svg>",
+                encoding="utf-8",
+            )
+            entries = bio_canvas.build_index(icon_root=root)
+            self.assertEqual(len(entries), 1)
+            hits = bio_canvas.search_icons("test_tube", limit=5, icon_root=root)
+            self.assertEqual(len(hits), 1)
+
+            canvas = bio_canvas.BioCanvas(width=400, height=200, icon_root=root)
+            canvas.panel(20, 20, 360, 160, title="Panel A")
+            canvas.place_icon("test_tube", x=80, y=60, w=48, h=48)
+            canvas.place_icon("test_tube", x=200, y=60, w=48, h=48)
+            out_svg = Path(tmp) / "schematic.svg"
+            canvas.save(out_svg, render_png=False)
+
+            svg_text = out_svg.read_text(encoding="utf-8")
+            self.assertIn("ic1_g1", svg_text)
+            self.assertIn("ic2_g1", svg_text)
+            self.assertIn("Panel A", svg_text)
+            self.assertTrue((Path(tmp) / "schematic.credits.txt").is_file())
+
+
+class OpenRouterSchematicTests(unittest.TestCase):
+    def test_dry_run_requires_no_network_or_api_key(self):
+        script = SKILL / "scripts" / "generate_openrouter_schematic.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {k: v for k, v in os.environ.items() if k != "OPENROUTER_API_KEY"}
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(script),
+                    "--title",
+                    "Test Mechanism",
+                    "--abstract",
+                    "A dry-run test for graphical abstract generation.",
+                    "--panel-map",
+                    "left: input; right: output",
+                    "--outdir",
+                    tmp,
+                    "--dry-run",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+
+
 class RepoIntegrityTests(unittest.TestCase):
     def test_manifest_paths_exist(self):
         manifest_text = (SKILL / "manifest.yaml").read_text(encoding="utf-8")
@@ -272,6 +332,15 @@ class RepoIntegrityTests(unittest.TestCase):
         data = json.loads((SKILL / "evals" / "evals.json").read_text(encoding="utf-8"))
         self.assertEqual(data["skill_name"], "plotting")
         self.assertGreaterEqual(len(data["evals"]), 10)
+
+    def test_no_personal_paths_or_secrets_leaked(self):
+        forbidden = re.compile(r"(/home/sld\b|/Users/[^/]+/|\.local/share/plot-venv|sk-or-v1-[A-Za-z0-9]{10,})")
+        for path in SKILL.rglob("*"):
+            if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".pyc"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            m = forbidden.search(text)
+            self.assertIsNone(m, f"Personal path or secret pattern found in {path}: {m.group(0) if m else ''}")
 
 
 if __name__ == "__main__":

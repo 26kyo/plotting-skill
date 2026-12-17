@@ -4,9 +4,9 @@
 
 # plotting-skill
 
-**面向 AI 编程 Agent 的投稿级科研绘图、扁平矢量流程图与离线交互 HTML 图件 Skill（Python / R 双后端）。**
+**面向 AI 编程 Agent 的投稿级科研绘图、BioRender 风格纯矢量生物示意图、扁平矢量流程图与离线交互 HTML 图件 Skill（Python / R 双后端）。**
 
-跨平台支持 **Linux / WSL / macOS / Windows**。基于 [`Yuan1z0825/nature-skills`](https://github.com/Yuan1z0825/nature-skills)（`nature-figure`，Apache-2.0）深度增强，剔除无协议第三方素材与 AI 概念图接口，新增 **3 层像素级零重叠门禁（`check_figure_overlaps` + `set_headroom`）**、**Nature/NMI 扁平矢量流程图规范**、**零外部 CDN 离线单文件交互 SVG-HTML 查看器**与 **零依赖跨平台环境自检（`doctor.py`）**。
+跨平台支持 **Linux / WSL / macOS / Windows**。基于 [`Yuan1z0825/nature-skills`](https://github.com/Yuan1z0825/nature-skills)（`nature-figure`，Apache-2.0）深度增强，剔除无协议第三方素材，新增 **开源 BioRender 风格纯矢量生物示意图引擎（`bio_canvas.py`）**、**3 层像素级零重叠门禁（`check_figure_overlaps` + `set_headroom`）**、**默认 SVG-only 轻量交付**、**Nature/NMI 扁平矢量流程图规范**、**零外部 CDN 离线单文件交互 SVG-HTML 查看器**、**带期刊政策闸门的可选 OpenRouter AI 摘要图路由**与 **零依赖跨平台环境自检（`doctor.py`）**。
 
 ---
 
@@ -52,8 +52,11 @@
 | **图件契约先行** | 先明确核心结论、证据层级、图件原型、数据完整性（严禁静默抽样或删行）与期刊规格，再写代码 |
 | **Python / R 双后端隔离** | 首次选择后端后本地持久化复用（`nature_figure_backend.py`）；选定后端后全流程严格单一后端绘图与导出，不混用兜底 |
 | **3 层像素级零重叠门禁** | 1) 设计期动态留顶 `set_headroom()` + 单统计框 + 外部共享图例<br>2) 导出前强制 `check_figure_overlaps(fig, raise_on_error=True)`，自动拦截 `TEXT-TEXT`、`TEXT-TITLE`、`TEXT-LEGEND`、`TEXT-CLIP`、`TEXT-DATA`、`NODE-NODE`<br>3) 导出后 `audit_pdf_text.py` 扫描 PDF `Tf` 实际字形（拦截 `< 5 pt` 上下标）+ 逐面板视觉核验 |
+| **BioRender 风格纯矢量示意图** | `references/bio-schematic-workflow.md` + `scripts/bio_canvas.py`：基于本地开源 SVG 图标库（Bioicons / NIH BioArt / 自定义 SVG）进行 SVG-in-SVG 纯矢量拼装，自动隔离内部 `id`/样式命名空间、自动生成 CC0/CC-BY 署名文件 `.credits.txt`，并配合 `resvg-py` 做高清 PNG 视觉质检 |
 | **扁平矢量流程图规范** | `references/flowchart-style.md`：Nature/NMI 低饱和语义色板 + 顶部色标图例、行中心坐标代数、正交折线箭头（`shrinkA=0, shrinkB=0`）与节点内边距校验，纯可编辑 SVG/PDF |
+| **默认 SVG-only 轻量导出** | `save_pub_py` / `save_pub_r` 默认仅导出可编辑 `.svg`（按需传 `formats` 增配 PDF/TIFF/PNG），减少冗余产物 |
 | **离线单文件交互 HTML** | `references/interactive-html-viewer.md`：Matplotlib 出版级 SVG + 精确 `data_to_svg` 坐标映射 + ~60 行原生 Vanilla JS（滚轮缩放、拖拽、悬停提示、点击高亮），零 CDN、100% 离线可用 |
+| **AI 摘要图草稿（可选）** | `references/ai-graphical-abstract-workflow.md` + `scripts/generate_openrouter_schematic.py`：仅在显式请求时启用 OpenRouter / GPT Image 2 生成位图草稿，前置期刊 AI 政策核验与溯源记录，绝不替代定量数据图 |
 | **期刊规范内置** | 内置旗舰 `Nature` 与 `Nature Machine Intelligence`（初投稿 / 终稿 / Extended Data / Source Data / 图注字数上限）完整自包含参考 |
 
 ### 内置脚本一览
@@ -65,6 +68,8 @@
 | `plotting/scripts/audit_pdf_text.py` | 零第三方依赖 | 扫描导出 PDF 内容流 `Tf` 操作符，捕获 mathtext 上下标等实际低于 `5 pt` 的字形 |
 | `plotting/scripts/plot_templates.py` | PEP 723 (`numpy`, `matplotlib`) | 5 类已验证 CSV 模板（`volcano`、`roc`、`dotplot`、`marginal`、`paired`），支持 `--demo` 冒烟 |
 | `plotting/scripts/nature_figure_backend.py` | 零第三方依赖 | 持久化读写默认绘图后端（`python` / `r`），支持 `PLOTTING_CONFIG` 环境变量覆盖 |
+| `plotting/scripts/bio_canvas.py` | 零核心依赖（可选 `resvg-py` 渲染 PNG） | BioRender 风格纯矢量生物示意图拼装引擎：检索本地开源 SVG 图标库、自动命名空间隔离、输出 `.svg` / `.credits.txt` |
+| `plotting/scripts/generate_openrouter_schematic.py` | 零第三方依赖（标准库 `urllib`） | 可选 OpenRouter / OpenAI 兼容 Images API 调用器（支持 `--dry-run`），仅用于显式 AI 摘要图草稿 |
 | `plotting/scripts/doctor.py` | 零第三方依赖 | 跨平台环境自检：检查 Python、`uv`、绘图依赖库、R/`Rscript`、Arial 字体与已保存后端 |
 
 ---
@@ -98,7 +103,8 @@
 - **上游来源**：基于 [`Yuan1z0825/nature-skills`](https://github.com/Yuan1z0825/nature-skills)（`nature-figure` 及 `nature-machine-intelligence.md`，Apache-2.0）衍生与增强。
 - **精简与合规边界**：
   - 本仓库**不包含**无明确开源协议的第三方 `figures4papers` 脚本与预览图（仅在 `references/demos.md` 中保留原创复现映射与上游链接）。
-  - 本仓库**不包含** OpenRouter / AI 生成栅格概念图路由，专注确定性科研数据图、矢量流程图与离线交互 HTML 图件。
+  - BioRender 风格图标库（如 `duerrsimon/bioicons`）不随仓库打包，由用户按 `AGENT_INSTALL.md` 按需拉取到 `~/.local/share/bio-icons/`（或 `$BIO_ICONS_DIR`）。
+  - OpenRouter AI 摘要图路由仅在显式请求时触发，默认不外传稿件且受 `references/ai-graphical-abstract-workflow.md` 期刊政策闸门约束。
 - **可选搭配**：
   - [`26kyo/minimized-ppt`](https://github.com/26kyo/minimized-ppt)：将本 Skill 导出的高分辨率科研图件与矢量架构图直接排版进“图大字少字大”学术 PPT。
   - [`26kyo/office-skill`](https://github.com/26kyo/office-skill)：省 Token 读取/校验 Excel Source Data 表与 Word/PPT 文档。

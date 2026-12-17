@@ -29,11 +29,13 @@ mpl.rcParams.update({
     "legend.frameon": False,
 })
 
-def save_pub_py(fig, filename, dpi=600, check_nodes=False):
+def save_pub_py(fig, filename, dpi=600, check_nodes=False, formats=("svg",)):
     check_figure_overlaps(fig, pad_px=1.5, check_data=True, check_nodes=check_nodes, raise_on_error=True)
-    fig.savefig(f"{filename}.svg", bbox_inches="tight")
-    fig.savefig(f"{filename}.pdf", bbox_inches="tight")
-    fig.savefig(f"{filename}.tiff", dpi=dpi, bbox_inches="tight")
+    for fmt in formats:
+        kw = {"bbox_inches": "tight"}
+        if fmt in ("tiff", "png"):
+            kw["dpi"] = dpi
+        fig.savefig(f"{filename}.{fmt}", **kw)
 ```
 
 Use `text.usetex = True` only when LaTeX is installed and math-rich labels are required.

@@ -24,18 +24,24 @@ theme_set(
     )
 )
 
-save_pub_r <- function(plot, filename, width_mm = 183, height_mm = 120, dpi = 600) {
+save_pub_r <- function(plot, filename, width_mm = 183, height_mm = 120, dpi = 600, formats = c("svg")) {
   w <- width_mm / 25.4
   h <- height_mm / 25.4
-  svglite::svglite(paste0(filename, ".svg"), width = w, height = h)
-  print(plot)
-  dev.off()
-  grDevices::cairo_pdf(paste0(filename, ".pdf"), width = w, height = h, family = "Arial")
-  print(plot)
-  dev.off()
-  ragg::agg_tiff(paste0(filename, ".tiff"), width = w, height = h, units = "in", res = dpi)
-  print(plot)
-  dev.off()
+  if ("svg" %in% formats) {
+    svglite::svglite(paste0(filename, ".svg"), width = w, height = h)
+    print(plot)
+    dev.off()
+  }
+  if ("pdf" %in% formats) {
+    grDevices::cairo_pdf(paste0(filename, ".pdf"), width = w, height = h, family = "Arial")
+    print(plot)
+    dev.off()
+  }
+  if ("tiff" %in% formats) {
+    ragg::agg_tiff(paste0(filename, ".tiff"), width = w, height = h, units = "in", res = dpi)
+    print(plot)
+    dev.off()
+  }
 }
 ```
 
